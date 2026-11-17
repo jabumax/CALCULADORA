@@ -1,0 +1,102 @@
+import customtkinter as ctk
+from gui.algebra import Algebra
+
+ctk.set_appearance_mode("light")
+ctk.set_default_color_theme("blue")
+
+class App(ctk.CTk):
+
+    def __init__(self):
+        super().__init__()
+
+        #inicialización de la ventana
+        self.title("Hi World") #todo poner titulo a esta mierda
+        self.geometry("1366x768")
+        self.minsize(1024, 576)
+
+        #llamada a función para la creación del "header"
+        self.Header()
+
+        self.frame_actual = None
+
+        self.button = ctk.CTkSegmentedButton(
+            self,
+            values=["Algebra", "matrices", "graficas", "conicas", "limites"],
+            command=self.change_module,
+        )
+
+        self.button.grid(column=0, row=1, padx=10, pady=(10, 5), sticky="nsew")
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(1, weight=0)
+        self.grid_rowconfigure(2, weight=0)
+
+        self.main_frame = ctk.CTkFrame(self, corner_radius=10)
+        self.main_frame.grid(column=0, row=2, sticky="nsew")
+        self.main_frame.grid_rowconfigure(0, weight=1)
+        self.main_frame.grid_columnconfigure(0, weight=1)
+        self.main_message = ctk.CTkLabel(
+            self.main_frame,
+            text="Selecciona un modulo en el panel de arriba para empezar",
+            font=ctk.CTkFont(size=20, weight="bold")
+        )
+        self.main_message.grid(column=0,row=0,sticky="nsew")
+
+    def Header(self):
+        self.header = ctk.CTkFrame(
+            self,
+            height=70,
+            corner_radius=0
+        )
+        self.header.grid(column=0, row=0, sticky="nsew")
+        self.logo_label = ctk.CTkLabel(self.header, text="nigga", font=ctk.CTkFont(size=20, weight="bold"))
+        self.logo_label.grid(column=0, row=0, padx=10, pady=(10, 5), sticky="nsw")
+        self.header.grid_columnconfigure(0, weight=1)
+
+        self.box_lightdark = ctk.CTkSegmentedButton(
+            self.header,
+            values=["LightMode", "DarkMode"],
+            command=self.change_bg
+        )
+
+        bg_predetermined = ctk.get_appearance_mode()
+
+        if bg_predetermined == "Dark":
+            bg_predetermined = "DarkMode"
+        else:
+            bg_predetermined = "LightMode"
+
+        self.box_lightdark.set(bg_predetermined)
+        self.box_lightdark.grid(column=2, row=0, padx=10, pady=10, sticky="nse")
+
+
+    def change_module(self, values):
+
+        if self.frame_actual is not None:
+            self.frame_actual.destroy()
+
+        if values == "Algebra":
+            self.main_frame = Algebra(self, corner_radius=10)
+        else:
+            self.main_frame = ctk.CTkFrame(self, corner_radius=10)
+            self.main_frame.grid_rowconfigure(0, weight=1)
+            self.main_frame.grid_columnconfigure(0, weight=1)
+
+            msg = ctk.CTkLabel(
+                self.main_frame,
+                text=f"Módulo activo: {values} (En construcción)",
+                font=ctk.CTkFont(size=20, weight="bold")
+            )
+            msg.grid(column=0, row=0, sticky="nsew")
+
+        self.main_frame.grid(column=0, row=2, padx=10, pady=(10, 20), sticky="nsew")
+
+    def change_bg(self, values):
+        if values=="LightMode":
+            ctk.set_appearance_mode("light")
+        else:
+            ctk.set_appearance_mode("dark")
+
+
+if __name__ == "__main__":
+    app = App()
+    app.mainloop()
