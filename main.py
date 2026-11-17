@@ -71,8 +71,8 @@ class App(ctk.CTk):
 
     def change_module(self, values):
 
-        if self.frame_actual is not None:
-            self.frame_actual.destroy()
+        if self.main_frame is not None:
+            self.main_frame.destroy()
 
         if values == "Algebra":
             self.main_frame = Algebra(self, corner_radius=10)
