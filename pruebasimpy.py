@@ -1,12 +1,16 @@
-from sympy import *
+import sympy
+from sympy.parsing.sympy_parser import (
+    parse_expr,
+    standard_transformations,
+    implicit_multiplication_application,
+    convert_xor
+)
 
-x = symbols("x")
-y = symbols("y")
+transformaciones = (
+    standard_transformations + (implicit_multiplication_application, convert_xor)
+)
 
-input = 5*x - y - 4*14 - 15
+expr = input()
+parser = parse_expr(expr, transformations=transformaciones)
 
-print(simplify(input))
-
-expr = x + 1
-expr.subs(x, 2)
-print(expr.subs(x, 2))
+print(parser)

@@ -1,6 +1,6 @@
 from tkinter import StringVar
 import customtkinter as ctk
-from modules.algebra import AlgebraModule
+from modules.algebramod import AlgebraModule
 
 class Algebra(ctk.CTkFrame):
     def __init__(self, master, **kwargs):
@@ -25,7 +25,7 @@ class Algebra(ctk.CTkFrame):
 
         self.frame_entrada_button = ctk.CTkComboBox(
             self.frame_entrada,
-            values=["simplificar", "despejar", "factorizar", "producto notable"]
+            values=["normal", "simplificar", "despejar", "factorizar", "producto notable"]
         )
         self.frame_entrada_button.grid(column=0, row=0, padx=0, pady=0, sticky="nsew")
         input = StringVar()
@@ -49,7 +49,7 @@ class Algebra(ctk.CTkFrame):
 
             self.frame_entrada_button = ctk.CTkComboBox(
                 self,
-                values=["simplificar", "despejar", "factorizar", "producto notable"]
+                values=["normal", "simplificar", "despejar", "factorizar", "producto notable"]
             )
 
     def llamadaModules(self, event=None):
@@ -57,6 +57,8 @@ class Algebra(ctk.CTkFrame):
         valor = self.frame_entrada_button.get()
 
         #values=["simplificar", "despejar", "factorizar", "producto notable"]
+        if valor == "normal":
+            AlgebraModule.normal(input)
         if valor == "simplificar":
             AlgebraModule.simplify(input)
         if valor == "despejar":

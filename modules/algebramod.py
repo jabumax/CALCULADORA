@@ -6,24 +6,28 @@ from sympy.parsing.sympy_parser import (
     convert_xor
 )
 
-class AlgebraModule(input):
+class AlgebraModule:
 
-    transformaciones = (
-        standard_transformations + (implicit_multiplication_application, convert_xor)
-    )
+    def __init__(self):
 
-    def normal(input):
+        self.expresion = ""
+        self.transformaciones = (
+            standard_transformations + (implicit_multiplication_application, convert_xor)
+        )
+
+    def normal(self, valor):
+        self.expresion = valor
         print("normal")
 
-    def simplify(input):
+    def simplify(self, valor):
+        print("simplify")
+        #parse_expr(input, transformations=transformaciones)
 
-        parse_expr(input, transformations=transformaciones)
-
-    def despejar(input):
+    def despejar(self, valor):
         print("despejar")
 
-    def factorizar(input):
+    def factorizar(self, valor):
         print("factorizar")
 
-    def notable(input):
+    def notable(self, valor):
         print("notable")
