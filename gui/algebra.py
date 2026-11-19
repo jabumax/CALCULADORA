@@ -12,24 +12,24 @@ class Algebra(ctk.CTkFrame):
         self.frame_algebra = ctk.CTkFrame(self, corner_radius=15)
         self.frame_algebra.pack(fill="both", expand=True, padx=10, pady=10)
         self.frame_algebra.grid_rowconfigure(0, weight=1)
-        self.frame_algebra.grid_rowconfigure(1, weight=1)
-        self.frame_algebra.grid_rowconfigure(2, weight=1)
+        self.frame_algebra.grid_rowconfigure(1, weight=0)
+        self.frame_algebra.grid_rowconfigure(2, weight=0)
         self.frame_algebra.grid_columnconfigure(0, weight=1)
 
         self.frame_salida = ctk.CTkFrame(self.frame_algebra, corner_radius=15, width=200)
-        self.frame_salida.grid(row=0, column=0, padx=10, pady=10)
+        self.frame_salida.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
 
         self.label_salida = ctk.CTkLabel(
             self.frame_salida,
             text="Salida",
             textvariable=self.salida,
         )
-        self.label_salida.grid(column=0, row=0, padx=10, pady=10)
+        self.label_salida.grid(column=0, row=0, padx=10, pady=10, sticky="nsew")
 
         self.frameEntrada()
 
         self.frame_buttons = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
-        self.frame_buttons.grid(row=2, column=0, padx=10, pady=10)
+        self.frame_buttons.grid(row=2, column=0, padx=10, pady=10, sticky="nsew")
 
     def frameEntrada(self):
         self.frame_entrada = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
