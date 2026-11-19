@@ -6,22 +6,35 @@ class Algebra(ctk.CTkFrame):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
 
-        al = AlgebraModule()
+        self.al = AlgebraModule()
+        self.salida = StringVar()
 
         self.frame_algebra = ctk.CTkFrame(self, corner_radius=15)
         self.frame_algebra.pack(fill="both", expand=True, padx=10, pady=10)
         self.frame_algebra.grid_rowconfigure(0, weight=1)
         self.frame_algebra.grid_rowconfigure(1, weight=1)
         self.frame_algebra.grid_rowconfigure(2, weight=1)
-        self.frame_algebra.grid_columnconfigure(0, weight=0)
+        self.frame_algebra.grid_columnconfigure(0, weight=1)
 
-        self.frame_salida = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
+        self.frame_salida = ctk.CTkFrame(self.frame_algebra, corner_radius=15, width=200)
         self.frame_salida.grid(row=0, column=0, padx=10, pady=10)
 
-        #self.frameEntrada()
+        self.label_salida = ctk.CTkLabel(
+            self.frame_salida,
+            text="Salida",
+            textvariable=self.salida,
+        )
+        self.label_salida.grid(column=0, row=0, padx=10, pady=10)
+
+        self.frameEntrada()
+
+        self.frame_buttons = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
+        self.frame_buttons.grid(row=2, column=0, padx=10, pady=10)
+
+    def frameEntrada(self):
         self.frame_entrada = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
-        self.frame_entrada.grid(row=1, column=0, padx=10, pady=10, sticky="ew")
-        self.frame_entrada.grid_columnconfigure(1, weight=0)
+        self.frame_entrada.grid(row=1, column=0, padx=150, pady=10, sticky="nsew")
+        self.frame_entrada.grid_columnconfigure(1, weight=1)
 
         self.frame_entrada_button = ctk.CTkComboBox(
             self.frame_entrada,
@@ -38,32 +51,21 @@ class Algebra(ctk.CTkFrame):
         self.frame_entry.bind("<KeyRelease>", self.llamadaModules)
         self.frame_entry.grid(column=1, row=0, sticky="nsew")
 
-
-        self.frame_buttons = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
-        self.frame_buttons.grid(row=2, column=0, padx=10, pady=10)
-
-        #TODO pasar la creacion de entrada a funcion
-        def frameEntrada(self):
-            self.frame_entrada = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
-            self.frame_entrada.grid(row=1, column=0, padx=10, pady=10)
-
-            self.frame_entrada_button = ctk.CTkComboBox(
-                self,
-                values=["normal", "simplificar", "despejar", "factorizar", "producto notable"]
-            )
-
     def llamadaModules(self, event=None):
-        input = self.frame_entry.get()
+        value = self.frame_entry.get()
         valor = self.frame_entrada_button.get()
 
         #values=["simplificar", "despejar", "factorizar", "producto notable"]
         if valor == "normal":
-            AlgebraModule.normal(input)
+            if str(self.al.normal(value)) != "None":
+                self.salida.set(str(self.al.normal(value)))
+            else:
+                self.salida.set("Entrada no valida")
         if valor == "simplificar":
-            AlgebraModule.simplify(input)
+            AlgebraModule.simplify(value)
         if valor == "despejar":
-            AlgebraModule.despejar(input)
+            AlgebraModule.despejar(value)
         if valor == "factorizar":
-            AlgebraModule.factorizar(input)
+            AlgebraModule.factorizar(value)
         if valor == "producto notable":
-            AlgebraModule.notable(input)
+            AlgebraModule.notable(value)

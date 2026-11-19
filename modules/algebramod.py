@@ -16,8 +16,13 @@ class AlgebraModule:
         )
 
     def normal(self, valor):
-        self.expresion = valor
-        print("normal")
+        try:
+            self.expresion = valor
+            self.parsed_expresion = parse_expr(self.expresion, transformations=self.transformaciones)
+            print(self.parsed_expresion)
+            return self.parsed_expresion
+        except:
+            print("mala escritura")
 
     def simplify(self, valor):
         print("simplify")
@@ -30,4 +35,4 @@ class AlgebraModule:
         print("factorizar")
 
     def notable(self, valor):
-        print("notable")
+       print("notable")
