@@ -10,12 +10,20 @@ class Algebra(ctk.CTkFrame):
         self.salida = StringVar()
 
         self.frame_algebra = ctk.CTkFrame(self, corner_radius=15)
-        self.frame_algebra.pack(fill="both", expand=True, padx=10, pady=10)
-        self.frame_algebra.grid_rowconfigure(0, weight=1)
+        self.frame_algebra.pack(side="left", fill="both", expand=True, padx=10, pady=10)
+        self.frame_algebra.grid_rowconfigure(0, weight=0)
         self.frame_algebra.grid_rowconfigure(1, weight=0)
         self.frame_algebra.grid_rowconfigure(2, weight=0)
         self.frame_algebra.grid_columnconfigure(0, weight=1)
 
+        self.frameSalida()
+
+        self.frameEntrada()
+
+        self.frame_buttons = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
+        self.frame_buttons.grid(row=2, column=0, padx=10, pady=10, sticky="nsew")
+
+    def frameSalida(self):
         self.frame_salida = ctk.CTkFrame(self.frame_algebra, corner_radius=15, width=200)
         self.frame_salida.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
 
@@ -23,13 +31,9 @@ class Algebra(ctk.CTkFrame):
             self.frame_salida,
             text="Salida",
             textvariable=self.salida,
+            height=200
         )
         self.label_salida.grid(column=0, row=0, padx=10, pady=10, sticky="nsew")
-
-        self.frameEntrada()
-
-        self.frame_buttons = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
-        self.frame_buttons.grid(row=2, column=0, padx=10, pady=10, sticky="nsew")
 
     def frameEntrada(self):
         self.frame_entrada = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
@@ -48,7 +52,10 @@ class Algebra(ctk.CTkFrame):
             placeholder_text="Entrada",
             textvariable=input,
         )
-        self.frame_entry.bind("<KeyRelease>", self.llamadaModules)
+        if self.frame_entrada_button.get() == "normal":
+            self.frame_entry.bind("<KeyRelease>", self.llamadaModules)
+        elif:
+            self.frame_entry.bind("<Return>", self.llamadaModules)
         self.frame_entry.grid(column=1, row=0, sticky="nsew")
 
     def llamadaModules(self, event=None):
@@ -62,7 +69,10 @@ class Algebra(ctk.CTkFrame):
             else:
                 self.salida.set("Entrada no valida")
         if valor == "simplificar":
-            AlgebraModule.simplify(value)
+            if str(self.al.simplify(value)) != "None":
+                self.salida.set(str(self.al.simplify(value)))
+            else:
+                self.salida.set("Entrada no valida")
         if valor == "despejar":
             AlgebraModule.despejar(value)
         if valor == "factorizar":

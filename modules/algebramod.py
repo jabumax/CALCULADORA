@@ -25,8 +25,13 @@ class AlgebraModule:
             print("mala escritura")
 
     def simplify(self, valor):
-        print("simplify")
-        #parse_expr(input, transformations=transformaciones)
+        try:
+            self.expresion = valor
+            self.parsed_expresion = parse_expr(self.expresion, transformations=self.transformaciones)
+            print(self.parsed_expresion)
+            return simplify(self.parsed_expresion)
+        except:
+            print("mala escritura")
 
     def despejar(self, valor):
         print("despejar")
