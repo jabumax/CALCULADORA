@@ -19,19 +19,17 @@ class AlgebraModule:
         try:
             self.expresion = valor
             self.parsed_expresion = parse_expr(self.expresion, transformations=self.transformaciones)
-            print(self.parsed_expresion)
-            return self.parsed_expresion
+            return sympy.latex(self.parsed_expresion)
         except:
-            print("mala escritura")
+            return "None"
 
     def simplify(self, valor):
         try:
             self.expresion = valor
             self.parsed_expresion = parse_expr(self.expresion, transformations=self.transformaciones)
-            print(self.parsed_expresion)
-            return simplify(self.parsed_expresion)
+            return sympy.latex(self.parsed_expresion)
         except:
-            print("mala escritura")
+            return "None"
 
     def despejar(self, valor):
         print("despejar")

@@ -1,6 +1,9 @@
 from tkinter import StringVar
 import customtkinter as ctk
 from modules.algebramod import AlgebraModule
+import io
+import matplotlib.pyplot as plt
+from PIL import Image
 
 class Algebra(ctk.CTkFrame):
     def __init__(self, master, **kwargs):
@@ -52,30 +55,62 @@ class Algebra(ctk.CTkFrame):
             placeholder_text="Entrada",
             textvariable=input,
         )
+        self.frame_entry.grid(column=1, row=0, sticky="nsew")
         if self.frame_entrada_button.get() == "normal":
             self.frame_entry.bind("<KeyRelease>", self.llamadaModules)
-        elif:
+        else:
             self.frame_entry.bind("<Return>", self.llamadaModules)
-        self.frame_entry.grid(column=1, row=0, sticky="nsew")
 
     def llamadaModules(self, event=None):
         value = self.frame_entry.get()
         valor = self.frame_entrada_button.get()
 
+        if not value.strip():
+            return
+
         #values=["simplificar", "despejar", "factorizar", "producto notable"]
-        if valor == "normal":
-            if str(self.al.normal(value)) != "None":
-                self.salida.set(str(self.al.normal(value)))
-            else:
-                self.salida.set("Entrada no valida")
-        if valor == "simplificar":
-            if str(self.al.simplify(value)) != "None":
-                self.salida.set(str(self.al.simplify(value)))
-            else:
-                self.salida.set("Entrada no valida")
-        if valor == "despejar":
-            AlgebraModule.despejar(value)
-        if valor == "factorizar":
-            AlgebraModule.factorizar(value)
-        if valor == "producto notable":
-            AlgebraModule.notable(value)
+        try:
+            if valor == "normal":
+                latex_str = self.al.normal(value)
+                imgFormula = self.renderizarLatex(latex_str)
+
+                self.label_salida.configure(image=imgFormula, text="")
+                self.label_salida.image = imgFormula
+            if valor == "simplificar":
+                latex_str = self.al.simplify(value)
+                imgFormula = self.renderizarLatex(latex_str)
+
+                self.label_salida.configure(image=imgFormula, text="")
+                self.label_salida.image = imgFormula
+            if valor == "despejar":
+                AlgebraModule.despejar(value)
+            if valor == "factorizar":
+                AlgebraModule.factorizar(value)
+            if valor == "producto notable":
+                AlgebraModule.notable(value)
+        except Exception:
+            pass
+
+    def renderizarLatex(self, textoLatex, tamFuente=20):
+        fig, ax = plt.subplots(figsize=(6, 1.5), dpi=150)
+        fig.patch.set_alpha(0)
+        ax.axis('off')
+
+        colorTexto = "white" if ctk.get_appearance_mode() == "Dark" else "black"
+
+        ax.text(
+            0.5, 0.5,
+            f"${textoLatex}$",
+            fontsize = tamFuente,
+            color = colorTexto,
+            ha = "center",
+            va = "center",
+        )
+
+        buffer = io.BytesIO()
+        plt.savefig(buffer, format="png", bbox_inches="tight", pad_inches=0.1, transparent=True)
+        plt.close(fig)
+        buffer.seek(0)
+
+        imagePil = Image.open(buffer)
+        return ctk.CTkImage(light_image=imagePil, dark_image=imagePil, size=imagePil.size)
