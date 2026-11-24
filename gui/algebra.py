@@ -23,8 +23,11 @@ class Algebra(ctk.CTkFrame):
 
         self.frameEntrada()
 
-        self.frame_buttons = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
-        self.frame_buttons.grid(row=2, column=0, padx=10, pady=10, sticky="nsew")
+        self.frameButtons()
+
+    def insertar(self, simbolo):
+        self.frame_entry.insert("insert", simbolo)
+        self.frame_entry.focus()
 
     def frameSalida(self):
         self.frame_salida = ctk.CTkFrame(self.frame_algebra, corner_radius=15, width=200)
@@ -56,10 +59,7 @@ class Algebra(ctk.CTkFrame):
             textvariable=input,
         )
         self.frame_entry.grid(column=1, row=0, sticky="nsew")
-        if self.frame_entrada_button.get() == "normal":
-            self.frame_entry.bind("<KeyRelease>", self.llamadaModules)
-        else:
-            self.frame_entry.bind("<Return>", self.llamadaModules)
+        self.frame_entry.bind("<Return>", self.llamadaModules)
 
     def llamadaModules(self, event=None):
         value = self.frame_entry.get()
@@ -83,9 +83,17 @@ class Algebra(ctk.CTkFrame):
                 self.label_salida.configure(image=imgFormula, text="")
                 self.label_salida.image = imgFormula
             if valor == "despejar":
-                AlgebraModule.despejar(value)
+                latex_str = self.al.despejar(value)
+                imgFormula = self.renderizarLatex(latex_str)
+
+                self.label_salida.configure(image=imgFormula, text="")
+                self.label_salida.image = imgFormula
             if valor == "factorizar":
-                AlgebraModule.factorizar(value)
+                latex_str = self.al.factorizar(value)
+                imgFormula = self.renderizarLatex(latex_str)
+
+                self.label_salida.configure(image=imgFormula, text="")
+                self.label_salida.image = imgFormula
             if valor == "producto notable":
                 AlgebraModule.notable(value)
         except Exception:
@@ -114,3 +122,57 @@ class Algebra(ctk.CTkFrame):
 
         imagePil = Image.open(buffer)
         return ctk.CTkImage(light_image=imagePil, dark_image=imagePil, size=imagePil.size)
+
+    def frameButtons(self):
+        self.frame_buttons = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
+        self.frame_buttons.grid(row=2, column=0, padx=10, pady=10, sticky="nsew")
+
+        #BOTONES EN LA PRIMERA COLUMNA
+        self.buttonSquare = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="a²", command=lambda: self.insertar("^2"))
+        self.buttonSquare.grid(column=0, row=0, padx=5, pady=5, sticky="nsew")
+        self.buttonSquareRoot = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="√", command=lambda: self.insertar("sqrt()"))
+        self.buttonSquareRoot.grid(column=0, row=1, padx=5, pady=5, sticky="nsew")
+        self.buttonSin = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="sin", command=lambda: self.insertar("sin()"))
+        self.buttonSin.grid(column=0, row=2, padx=5, pady=5, sticky="nsew")
+        self.buttonOpen = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="(", command=lambda: self.insertar("("))
+        self.buttonOpen.grid(column=0, row=3, padx=5, pady=5, sticky="nsew")
+
+        #BOTONES EN LA SEGUNDA COLUMNA
+        self.buttonPot = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="a^b", command=lambda: self.insertar("^"))
+        self.buttonPot.grid(column=1, row=0, padx=5, pady=5, sticky="nsew")
+        self.buttonRoot = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="∛", command=lambda: self.insertar("cbrt()"))
+        self.buttonRoot.grid(column=1, row=1, padx=5, pady=5, sticky="nsew")
+        self.buttonCos = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="cos", command=lambda: self.insertar("cos()"))
+        self.buttonCos.grid(column=1, row=2, padx=5, pady=5, sticky="nsew")
+        self.buttonClose = ctk.CTkButton(self.frame_buttons, width=75, height=55, text=")", command=lambda: self.insertar(")"))
+        self.buttonClose.grid(column=1, row=3, padx=5, pady=5, sticky="nsew")
+
+        #BOTONES EN LA TERCERA COLUMNA
+        self.buttonAbs = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="|a|", command=lambda: self.insertar("abs()"))
+        self.buttonAbs.grid(column=2, row=0, padx=(5,40), pady=5, sticky="nsew")
+        self.buttonPI = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="π", command=lambda: self.insertar("pi"))
+        self.buttonPI.grid(column=2, row=1, padx=(5,40), pady=5, sticky="nsew")
+        self.buttonTan = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="tan", command=lambda: self.insertar("tan()"))
+        self.buttonTan.grid(column=2, row=2, padx=(5,40), pady=5, sticky="nsew")
+        self.buttonComa = ctk.CTkButton(self.frame_buttons, width=75, height=55, text=",", command=lambda: self.insertar(","))
+        self.buttonComa.grid(column=2, row=3, padx=(5,40), pady=5, sticky="nsew")
+
+        #BOTONES EN LA CUARTA COLUMNA
+        self.button7 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="7", command=lambda: self.insertar("7"))
+        self.button7.grid(column=3, row=0, padx=5, pady=5, sticky="nsew")
+        self.button4 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="4", command=lambda: self.insertar("4"))
+        self.button4.grid(column=3, row=1, padx=5, pady=5, sticky="nsew")
+        self.button1 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="1", command=lambda: self.insertar("1"))
+        self.button1.grid(column=3, row=2, padx=5, pady=5, sticky="nsew")
+        self.button0 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="0", command=lambda: self.insertar("0"))
+        self.button0.grid(column=3, row=3, padx=5, pady=5, sticky="nsew")
+
+        #BOTONES EN LA QUINTA COLUMNA
+        self.button8 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="8", command=lambda: self.insertar("8"))
+        self.button8.grid(column=4, row=0, padx=5, pady=5, sticky="nsew")
+        self.button5 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="5", command=lambda: self.insertar("5"))
+        self.button5.grid(column=4, row=1, padx=5, pady=5, sticky="nsew")
+        self.button2 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="2", command=lambda: self.insertar("2"))
+        self.button2.grid(column=4, row=2, padx=5, pady=5, sticky="nsew")
+        self.buttonDOT = ctk.CTkButton(self.frame_buttons, width=75, height=55, text=".", command=lambda: self.insertar("."))
+        self.buttonDOT.grid(column=4, row=3, padx=5, pady=5, sticky="nsew")
