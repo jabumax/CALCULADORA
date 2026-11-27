@@ -2,7 +2,7 @@ import customtkinter as ctk
 from gui.algebra import Algebra
 
 ctk.set_appearance_mode("light")
-ctk.set_default_color_theme("blue")
+ctk.set_default_color_theme("dark-blue")
 
 class App(ctk.CTk):
 
