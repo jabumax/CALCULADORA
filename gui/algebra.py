@@ -190,6 +190,24 @@ class Algebra(ctk.CTkFrame):
         self.button3 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="3", command=lambda: self.insertar("3"))
         self.button3.grid(column=5, row=2, padx=5, pady=5, sticky="nsew")
 
+        #BOTONCES EN LA SEPTIMA COLUMNA
+        self.buttondiv = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="/", command=lambda: self.insertar("/"))
+        self.buttondiv.grid(column=6, row=0, padx=5, pady=5, sticky="nsew")
+        self.buttonmul = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="*", command=lambda: self.insertar("*"))
+        self.buttonmul.grid(column=6, row=1, padx=5, pady=5, sticky="nsew")
+        self.buttonresta = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="-", command=lambda: self.insertar("-"))
+        self.buttonresta.grid(column=6, row=2, padx=5, pady=5, sticky="nsew")
+        self.buttonmas = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="-", command=lambda: self.insertar("-"))
+        self.buttonmas.grid(column=6, row=3, padx=5, pady=5, sticky="nsew")
+
+        #BOTONES EN LA SEXTA COLUMNA
+        self.button9 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="9", command=lambda: self.insertar("9"))
+        self.button9.grid(column=5, row=0, padx=5, pady=5, sticky="nsew")
+        self.button6 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="6", command=lambda: self.insertar("6"))
+        self.button6.grid(column=5, row=1, padx=5, pady=5, sticky="nsew")
+        self.button3 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="3", command=lambda: self.insertar("3"))
+        self.button3.grid(column=5, row=2, padx=5, pady=5, sticky="nsew")
+
         #BOTONES EN LA SEPTIMA COLUMNA
         self.buttondiv = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="/", command=lambda: self.insertar("/"))
         self.buttondiv.grid(column=6, row=0, padx=(5, 45), pady=5, sticky="nsew")
@@ -207,5 +225,5 @@ class Algebra(ctk.CTkFrame):
         self.buttonequals.grid(column=7, row=1, padx=5, pady=5, sticky="nse")
         self.buttondelete = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="⌫", command=lambda: self.insertar("delete"))
         self.buttondelete.grid(column=7, row=2, padx=5, pady=5, sticky="nse")
-        self.buttonresult = ctk.CTkButton(self.frame_buttons, width=125, height=55, text="↵", command=lambda: self.llamadaModules)
+        self.buttonresult = ctk.CTkButton(self.frame_buttons, width=125, height=55, text="↵", command=self.llamadaModules)
         self.buttonresult.grid(column=7, row=3, padx=5, pady=5, sticky="nsew")
