@@ -1,3 +1,10 @@
+"""
+Este archivo se encarga de la parte grafica de matrices, incluido:
+- Enviar las matrices que se guardaran
+- Mostrar las matrices guardadas
+- Ingresar la va
+- Mostrar los resultados en formato Latex
+"""
 import io
 import matplotlib.pyplot as plt
 from PIL import Image

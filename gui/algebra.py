@@ -1,3 +1,9 @@
+"""
+Este archivo se encarga de la parte grafica de algebra, incluido:
+- Mostrar botones y tener su uso incluido
+- Mandar las ecuaciones a la parte logica, algebramod
+- Mostrar los resultados en formato Latex
+"""
 from tkinter import StringVar
 import customtkinter as ctk
 from modules.algebramod import AlgebraModule
@@ -6,12 +12,18 @@ import matplotlib.pyplot as plt
 from PIL import Image
 
 class Algebra(ctk.CTkFrame):
+    """
+    Clase Algebra que hereda de ctk.CTkFrame(La encargada de hacer los apartados para el grid)
+    Incluye la creacion de botones, el muestreo de los resultados, el ingreso de los resultados y
+    la inicializacion de la pagina Algebra
+    """
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
 
         self.al = AlgebraModule()
         self.salida = StringVar()
 
+        #Inicializa el frame que incluira todo algebra
         self.frame_algebra = ctk.CTkFrame(self, corner_radius=15)
         self.frame_algebra.pack(side="left", fill="both", expand=True, padx=10, pady=10)
         self.frame_algebra.grid_rowconfigure(0, weight=0)
@@ -19,13 +31,23 @@ class Algebra(ctk.CTkFrame):
         self.frame_algebra.grid_rowconfigure(2, weight=0)
         self.frame_algebra.grid_columnconfigure(0, weight=1)
 
+        #Llamada a funcion para el frame de salida
         self.frameSalida()
 
+        #Llamada a funcion para el frame de entrada y el combobox para la eleccion de modos
         self.frameEntrada()
 
+        # Llamada a funcion para el frame que contendra los botones
         self.frameButtons()
 
     def insertar(self, simbolo):
+        """
+        Al presionar un boton llama a esta funcion para, ingresar el codigo del boton
+        o borrar
+        :param simbolo: variable string con el codigo del boton
+        :return: None
+        """
+        # Si el boton presionado es para borrar, borrar en su totalidad o ingresar un dato lo elige aqui
         if simbolo == "delete":
             self.frame_entry.delete(0)
         elif simbolo == "deleteall":
@@ -35,6 +57,10 @@ class Algebra(ctk.CTkFrame):
             self.frame_entry.focus()
 
     def frameSalida(self):
+        """
+        Funcion que forma el frame para la salida
+        :return: None
+        """
         self.frame_salida = ctk.CTkFrame(self.frame_algebra, corner_radius=15, width=200)
         self.frame_salida.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
 
@@ -47,6 +73,11 @@ class Algebra(ctk.CTkFrame):
         self.label_salida.grid(column=0, row=0, padx=10, pady=10, sticky="nsew")
 
     def frameEntrada(self):
+        """
+        Crea el frame para la entrada de los valores requeridos, su trabajo tambien es llamar a la funcion
+        para resolver los problemas
+        :return: None
+        """
         self.frame_entrada = ctk.CTkFrame(self.frame_algebra, corner_radius=15)
         self.frame_entrada.grid(row=1, column=0, padx=150, pady=10, sticky="nsew")
         self.frame_entrada.grid_columnconfigure(1, weight=1)
@@ -64,16 +95,23 @@ class Algebra(ctk.CTkFrame):
             textvariable=input,
         )
         self.frame_entry.grid(column=1, row=0, sticky="nsew")
+        # Al presionar Enter se llama la funcion para la solcuion de los problemas
         self.frame_entry.bind("<Return>", self.llamadaModules)
 
+
     def llamadaModules(self, event=None):
+        """
+        Se manda a llamar esta funcion para que esta misma llame a la funcion requerida de algebramod
+        :param event: None
+        :return: None
+        """
         value = self.frame_entry.get()
         valor = self.frame_entrada_button.get()
 
         if not value.strip():
             return
 
-        #values=["simplificar", "despejar", "factorizar", "producto notable"]
+        #Decide entre los valores de los modos y resuelve la entrada
         try:
             if valor == "normal":
                 latex_str = self.al.normal(value)
@@ -186,24 +224,6 @@ class Algebra(ctk.CTkFrame):
         self.button2.grid(column=4, row=2, padx=5, pady=5, sticky="nsew")
         self.buttonDOT = ctk.CTkButton(self.frame_buttons, width=75, height=55, text=".", command=lambda: self.insertar("."))
         self.buttonDOT.grid(column=4, row=3, padx=5, pady=5, sticky="nsew")
-
-        #BOTONES EN LA SEXTA COLUMNA
-        self.button9 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="9", command=lambda: self.insertar("9"))
-        self.button9.grid(column=5, row=0, padx=5, pady=5, sticky="nsew")
-        self.button6 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="6", command=lambda: self.insertar("6"))
-        self.button6.grid(column=5, row=1, padx=5, pady=5, sticky="nsew")
-        self.button3 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="3", command=lambda: self.insertar("3"))
-        self.button3.grid(column=5, row=2, padx=5, pady=5, sticky="nsew")
-
-        #BOTONCES EN LA SEPTIMA COLUMNA
-        self.buttondiv = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="/", command=lambda: self.insertar("/"))
-        self.buttondiv.grid(column=6, row=0, padx=5, pady=5, sticky="nsew")
-        self.buttonmul = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="*", command=lambda: self.insertar("*"))
-        self.buttonmul.grid(column=6, row=1, padx=5, pady=5, sticky="nsew")
-        self.buttonresta = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="-", command=lambda: self.insertar("-"))
-        self.buttonresta.grid(column=6, row=2, padx=5, pady=5, sticky="nsew")
-        self.buttonmas = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="-", command=lambda: self.insertar("-"))
-        self.buttonmas.grid(column=6, row=3, padx=5, pady=5, sticky="nsew")
 
         #BOTONES EN LA SEXTA COLUMNA
         self.button9 = ctk.CTkButton(self.frame_buttons, width=75, height=55, text="9", command=lambda: self.insertar("9"))
