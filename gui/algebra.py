@@ -109,7 +109,12 @@ class Algebra(ctk.CTkFrame):
         fig.patch.set_alpha(0)
         ax.axis('off')
 
-        colorTexto = "white" if ctk.get_appearance_mode() == "Dark" else "black"
+        if ctk.get_appearance_mode() == "Dark":
+            color = "white"
+        else:
+            color = "black"
+
+        colorTexto = color
 
         ax.text(
             0.5, 0.5,

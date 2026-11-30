@@ -74,12 +74,17 @@ class Matrices(ctk.CTkFrame):
         self.generar_cuadricula()
 
         self.panelDer = ctk.CTkFrame(self, corner_radius=15)
-        self.panelDer.grid(row=0, column=0, padx=15, pady=(15, 5), sticky="nsew")
+        self.panelDer.grid(row=0, column=1, padx=15, pady=(15, 5), sticky="nsew")
         self.panelDer.grid_rowconfigure(0, weight=1)
         self.panelDer.grid_columnconfigure(0, weight=1)
 
+        self.frameSalida = ctk.CTkFrame(self.panelDer, corner_radius=15)
+        self.frameSalida.grid(row=0, column=0, padx=15, pady=(15, 5), sticky="nsew")
+        self.frameSalida.grid_columnconfigure(0, weight=1)
+        self.frameSalida.grid_rowconfigure(0, weight=1)
+
         self.label_salida = ctk.CTkLabel(
-            self.frame_salida,
+            self.frameSalida,
             text="Guarda una matriz a la izquierda y excribe abajo la operacion:",
             font=ctk.CTkFont(size=15)
         )
@@ -107,4 +112,145 @@ class Matrices(ctk.CTkFrame):
         )
         self.bnCalcular.grid(row=0, column=1, padx=(5, 10), pady=10)
 
-        self.frameButtons =
+        self.frameButtons = ctk.CTkFrame(self.panelDer, corner_radius=15)
+        self.frameButtons.grid(row=2, column=0, padx=15, pady=(5, 15))
+
+        botones = [
+            ("det()", "det("),
+            ("inv()", "inv("),
+            ("trans()", "trans("),
+            ("rref()", "rref("),
+            ("rango()", "rango("),
+            ("A", "A"),
+            ("B", "B"),
+            ("C", "C"),
+            ("D", "D"),
+            ("E", "E"),
+            ("+", " + "),
+            ("*", " * "),
+            ("=", " = ")
+        ]
+
+        for idx, (textoBtn, insertar) in enumerate(botones):
+            btn = ctk.CTkButton(
+                self.frameButtons,
+                text=textoBtn,
+                width=65,
+                command= lambda s=insertar: self.insertar_simbolo(s)
+            )
+            btn.grid(row=0, column=idx, padx=4, pady=8)
+
+    def generar_cuadricula(self, _=None):
+
+        for widget in self.frameGridMatriz.winfo_children():
+            widget.destroy()
+        self.celdasEntries.clear()
+
+        filas = int(self.comboFilas.get())
+        cols = int(self.comboCols.get())
+
+        for f in range(filas):
+            filaWidget = []
+            for c in range(cols):
+                celda = ctk.CTkEntry(
+                    self.frameGridMatriz,
+                    width=55,
+                    justify="center",
+                    placeholder_text="0"
+                )
+                celda.grid(row=f, column=c, padx=4, pady=4)
+                filaWidget.append(celda)
+            self.celdasEntries.append(filaWidget)
+
+    def guardar_matriz_ui(self):
+
+        nombre = self.comboNombre.get()
+        datos = [[celda.get() for celda in fila] for fila in self.celdasEntries]
+
+        try:
+            latex_mat = self.mat.guardarmatriz(nombre, datos)
+            self.actualizar_lista_guardadas()
+
+            img = self.renderizar_Latex(f"{nombre} = {latex_mat}")
+            self.label_salida.configure(image=img, text="")
+            self.label_salida.image = img
+
+            letras = ["A", "B", "C", "D", "E"]
+            for letra in letras:
+                if letra not in self.mat.matrices:
+                    self.comboNombre.set(letra)
+                    break
+        except Exception as e:
+            self.label_salida.configure(image="", text=f"Error al guardar matriz: {e}")
+
+    def actualizar_lista_guardadas(self):
+
+        for widget in self.scrollGuardadas.winfo_children():
+            widget.destroy()
+
+        for nombre, matriz in self.mat.matrices.items():
+            filas, cols = matriz.shape
+            tarjeta = ctk.CTkFrame(self.scrollGuardadas)
+            tarjeta.pack(fill="x", pady=4, padx=4)
+
+            filas_txt = [" ".join(str(matriz[f,c]) for c in range(cols)) for f in range(filas)]
+            preview = f"Matriz {nombre} ({filas}x{cols}):\n" + "\n".join(filas_txt)
+
+            lbl = ctk.CTkLabel(tarjeta, text=preview, justify="left", font=ctk.CTkFont(size=12))
+            lbl.pack(side="left", padx=8, pady=6)
+
+            btnUsar = ctk.CTkButton(
+                tarjeta,
+                text=f"+{nombre}",
+                width=40,
+                command= lambda n=nombre: self.insertar_simbolo(n)
+            )
+            btnUsar.pack(side="right", padx=6)
+
+    def insertar_simbolo(self, nombre):
+        self.entryComando.insert("insert", nombre)
+        self.entryComando.focus()
+
+    def ejecutar_comando(self, event=None):
+        comando = self.entryComando.get()
+        if not comando.strip():
+            return
+
+        try:
+            latexResultado = self.mat.calcular(comando)
+            img = self.renderizar_Latex(latexResultado)
+            self.label_salida.configure(image=img, text="")
+            self.label_salida.image = img
+        except Exception as e:
+            self.label_salida.configure(image="", text=f"Error en la operación: {e}")
+
+    #Uso de IA
+    def renderizar_Latex(self, textoLatex, tamañoFuente=20):
+        fig, ax = plt.subplots(figsize=(6, 2), dpi=150)
+        fig.patch.set_alpha(0.0)
+        ax.axis("off")
+
+        if ctk.get_appearance_mode() == "Dark":
+            color = "white"
+        else:
+            color = "black"
+
+        colorTexto = color
+
+        ax.text(
+            0.5,
+            0.5,
+            f"${textoLatex}$",
+            fontsize=tamañoFuente,
+            color=colorTexto,
+            ha="center",
+            va="center",
+        )
+
+        buffer = io.BytesIO()
+        plt.savefig(buffer, format="png", bbox_inches="tight", pad_inches=0.1, transparent=True)
+        plt.close(fig)
+        buffer.seek(0)
+
+        imagen_pil = Image.open(buffer)
+        return ctk.CTkImage(light_image=imagen_pil, dark_image=imagen_pil, size=imagen_pil.size)

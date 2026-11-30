@@ -1,5 +1,13 @@
+"""
+MÓDULO PRINCIPAL
+
+"""
 import customtkinter as ctk
 from gui.algebra import Algebra
+from gui.matrices import Matrices
+from gui.graficas import Graficas
+from gui.conicas import Conicas
+from gui.limites import Limites
 
 ctk.set_appearance_mode("light")
 ctk.set_default_color_theme("dark-blue")
@@ -17,19 +25,19 @@ class App(ctk.CTk):
         #llamada a función para la creación del "header"
         self.Header()
 
-        self.frame_actual = None
-
+        #Inicialización de los botones de navegación
         self.button = ctk.CTkSegmentedButton(
             self,
             values=["Algebra", "matrices", "graficas", "conicas", "limites"],
             command=self.change_module,
         )
-
         self.button.grid(column=0, row=1, padx=10, pady=(10, 5), sticky="nsew")
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=0)
         self.grid_rowconfigure(2, weight=0)
 
+        #Inicialización del frame de bienvenida
+        #Que posteriormente cambiaremos para mostrar las distintas vistas
         self.main_frame = ctk.CTkFrame(self, corner_radius=10)
         self.main_frame.grid(column=0, row=2, sticky="nsew")
         self.main_frame.grid_rowconfigure(0, weight=1)
@@ -76,6 +84,14 @@ class App(ctk.CTk):
 
         if values == "Algebra":
             self.main_frame = Algebra(self, corner_radius=10)
+        elif values == "matrices":
+            self.main_frame = Matrices(self, corner_radius=10)
+        elif values == "graficas":
+            self.main_frame = Graficas(self, corner_radius=10)
+        elif values == "conicas":
+            self.main_frame = Conicas(self, corner_radius=10)
+        elif values == "limites":
+            self.main_frame = Limites(self, corner_radius=10)
         else:
             self.main_frame = ctk.CTkFrame(self, corner_radius=10)
             self.main_frame.grid_rowconfigure(0, weight=1)
