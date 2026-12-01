@@ -1,7 +1,7 @@
 """
 MÓDULO PRINCIPAL
 
-Este archivo se encarga en la apertura de la pagina principal, junto
+Este archivo se encarga en la apertura de la página principal, junto
 con la administración de las diferentes opciones del programa
 """
 import customtkinter as ctk
@@ -17,12 +17,12 @@ ctk.set_default_color_theme("dark-blue")
 
 class App(ctk.CTk):
     """
-    CLASE DE APP (PRICIPAL)
+    CLASE DE APP (PRINCIPAL)
 
-    Hereda de ctk.CTK para crear un programa en formato de grid (cuadrila)
+    Hereda de ctk.CTK para crear un programa en formato de grid (cuadrilla)
 
     - Fila 1: Header
-    - Fila 2: Botones para la navegacion
+    - Fila 2: Botones para la navegación
     - Fila 3: Pagina principal (para cambiar entre modos)
     """
     def __init__(self):
@@ -63,8 +63,8 @@ class App(ctk.CTk):
 
     def Header(self):
         """
-        FUNCION HEADER
-        Crea la parte que siempre se vera sin importar la vista puesta
+        FUNCIÓN HEADER
+        Crea la parte que siempre se verá sin importar la vista puesta
         Contiene el nombre del programa junto con botones para el cambio de tema
         """
         self.header = ctk.CTkFrame(
@@ -77,7 +77,7 @@ class App(ctk.CTk):
         self.logo_label.grid(column=0, row=0, padx=10, pady=(10, 5), sticky="nsw")
         self.header.grid_columnconfigure(0, weight=1)
 
-        #Creación del boton para el cambio de tema
+        #Creación del botón para el cambio de tema
         self.box_lightdark = ctk.CTkSegmentedButton(
             self.header,
             values=["LightMode", "DarkMode"],
@@ -99,10 +99,10 @@ class App(ctk.CTk):
         """
         Borra la página actual y renderiza la seleccionada
 
-        :param values: Pagina seleccionada en el segmentedButton (navegación)
+        :param values: Página seleccionada en el segmentedButton (navegación)
         :return: None
         """
-        #Cada vez que se manda a llamar la función se borra la pagina actual
+        #Cada vez que se manda a llamar la función se borra la página actual
         if self.main_frame is not None:
             self.main_frame.destroy()
 
@@ -132,8 +132,8 @@ class App(ctk.CTk):
 
     def change_bg(self, values):
         """
-        Aplica el tema seleccionado en el boton
-        :param values: Tema seleccionado en el boton
+        Aplica el tema seleccionado en el botón
+        :param values: Tema seleccionado en el botón
         :return: None
         """
         if values=="LightMode":
