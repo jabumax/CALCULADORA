@@ -1,5 +1,5 @@
 """
-MODULO DE LA LOGICA DE ALGEBRA
+MÓDULO DE LA LOGICA DE ALGEBRA
 
 Este archivo se encarga de tomar los datos metidos en la pagina de Algebra
 hacer los calculos y regresar un valor

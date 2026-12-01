@@ -1,3 +1,10 @@
+"""
+Este archivo se encarga de la parte gráfica de secciones cónicas, incluido:
+- Ingresar ecuaciones de cónicas en forma general o canónica
+- Cargar ejemplos rápidos (circunferencia, elipse, parábola e hipérbola)
+- Mostrar las propiedades geométricas calculadas en formato LaTeX
+- Graficar la curva en el plano cartesiano junto con su centro, vértice y focos
+"""
 import io
 import matplotlib.pyplot as plt
 from PIL import Image
@@ -7,26 +14,30 @@ from modules.conicasmod import ConicasModule
 
 
 class Conicas(ctk.CTkFrame):
+    """
+    Clase Conicas que hereda de ctk.CTkFrame (encargada de estructurar la vista del módulo)
+    Incluye el panel superior dividido (propiedades en LaTeX y gráfica 2D), la barra de entrada
+    de ecuaciones con selector de rango y los botones de ejemplos rápidos
+    """
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
 
         self.con_mod = ConicasModule()
 
+        # Configuración general de la rejilla: superior (resultados) | entrada | ejemplos
         self.grid_rowconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=0)
         self.grid_rowconfigure(2, weight=0)
         self.grid_columnconfigure(0, weight=1)
 
-        # ========================================================
-        # 1. PANEL SUPERIOR: PROPIEDADES EN LATEX + GRÁFICA 2D
-        # ========================================================
+        # Panel superior: propiedades en LaTeX (izquierda) y gráfica 2D (derecha)
         self.frame_superior = ctk.CTkFrame(self, fg_color="transparent")
         self.frame_superior.grid(row=0, column=0, padx=15, pady=(15, 5), sticky="nsew")
         self.frame_superior.grid_rowconfigure(0, weight=1)
         self.frame_superior.grid_columnconfigure(0, weight=1)
         self.frame_superior.grid_columnconfigure(1, weight=1)
 
-        # Izquierda: Propiedades geométricas
+        # Izquierda: contenedor de propiedades geométricas
         self.frame_info = ctk.CTkFrame(self.frame_superior, corner_radius=15)
         self.frame_info.grid(row=0, column=0, padx=(0, 5), sticky="nsew")
         self.frame_info.grid_rowconfigure(0, weight=1)
@@ -39,7 +50,7 @@ class Conicas(ctk.CTkFrame):
         )
         self.label_salida.grid(row=0, column=0, padx=15, pady=15, sticky="nsew")
 
-        # Derecha: Plano cartesiano con Matplotlib
+        # Derecha: plano cartesiano con Matplotlib
         self.frame_grafica = ctk.CTkFrame(self.frame_superior, corner_radius=15)
         self.frame_grafica.grid(row=0, column=1, padx=(5, 0), sticky="nsew")
         self.frame_grafica.grid_rowconfigure(0, weight=1)
@@ -51,6 +62,7 @@ class Conicas(ctk.CTkFrame):
         self.canvas = FigureCanvasTkAgg(self.figura, master=self.frame_grafica)
         self.canvas.get_tk_widget().grid(row=0, column=0, padx=10, pady=(10, 0), sticky="nsew")
 
+        # Barra de herramientas nativa de Matplotlib (zoom, desplazamiento, guardar imagen)
         self.frame_toolbar = ctk.CTkFrame(self.frame_grafica, fg_color="transparent")
         self.frame_toolbar.grid(row=1, column=0, padx=10, pady=2, sticky="ew")
         self.toolbar = NavigationToolbar2Tk(self.canvas, self.frame_toolbar)
@@ -58,9 +70,7 @@ class Conicas(ctk.CTkFrame):
 
         self._configurar_ejes()
 
-        # ========================================================
-        # 2. BARRA DE ENTRADA DE ECUACIÓN Y RANGO
-        # ========================================================
+        # Barra central: entrada de ecuación, selector de rango y botón Analizar
         self.frame_entrada = ctk.CTkFrame(self, corner_radius=15)
         self.frame_entrada.grid(row=1, column=0, padx=15, pady=5)
 
@@ -83,12 +93,11 @@ class Conicas(ctk.CTkFrame):
         )
         self.btn_analizar.grid(row=0, column=4, padx=(6, 12), pady=10)
 
-        # ========================================================
-        # 3. EJEMPLOS RÁPIDOS DE CÓNICAS
-        # ========================================================
+        # Panel inferior: botones de ejemplos rápidos de cónicas
         self.frame_ejemplos = ctk.CTkFrame(self, corner_radius=15)
         self.frame_ejemplos.grid(row=2, column=0, padx=15, pady=(5, 15))
 
+        # Lista de tuplas para el loop de botones: (nombre de la cónica, ecuación)
         ejemplos = [
             ("Circunferencia", "(x - 2)^2 + (y + 1)^2 = 16"),
             ("Elipse", "(x + 1)^2/25 + (y - 2)^2/9 = 1"),
@@ -102,11 +111,23 @@ class Conicas(ctk.CTkFrame):
             ).grid(row=0, column=idx, padx=6, pady=8)
 
     def _cargar_ejemplo(self, ecuacion):
+        """
+        Función interna que escribe una ecuación de ejemplo en el Entry
+         y ejecuta automáticamente su análisis y gráfica
+        :param ecuacion: string con la ecuación de la cónica a cargar
+        :return: None
+        """
         self.entry_ecuacion.delete(0, "end")
         self.entry_ecuacion.insert(0, ecuacion)
         self.analizar_ui()
 
     def _configurar_ejes(self, rango=12):
+        """
+        Función interna que limpia el plano cartesiano, dibuja los ejes X/Y
+         y mantiene proporción 1:1 para evitar deformaciones visuales
+        :param rango: float con los límites simétricos [-rango, rango] de ambos ejes
+        :return: None
+        """
         self.ax.clear()
         self.ax.axhline(0, color="black", linewidth=0.9)
         self.ax.axvline(0, color="black", linewidth=0.9)
@@ -117,6 +138,11 @@ class Conicas(ctk.CTkFrame):
         self.canvas.draw()
 
     def analizar_ui(self, event=None):
+        """
+        Función que manda al backEnd la ecuación ingresada, renderiza sus propiedades
+         en LaTeX y traza la curva junto con sus puntos notables (centro, vértice y focos)
+        :return: None
+        """
         eq_txt = self.entry_ecuacion.get()
         if not eq_txt.strip():
             return
@@ -127,18 +153,20 @@ class Conicas(ctk.CTkFrame):
             rango = 12.0
 
         try:
+            # Regresa un diccionario con tipo, lineas_latex, expr y puntos notables
             info = self.con_mod.analizar_conica(eq_txt)
 
-            # 1. Mostrar propiedades en LaTeX
+            # 1. Mostrar propiedades en LaTeX en el panel izquierdo
             img = self.renderizar_latex(info["lineas_latex"])
             self.label_salida.configure(image=img, text="")
             self.label_salida.image = img
 
-            # 2. Graficar curva implícita f(x, y) = 0 y puntos notables
+            # 2. Graficar curva implícita f(x, y) = 0 mediante contorno de nivel 0
             self._configurar_ejes(rango)
             X, Y, Z = self.con_mod.evaluar_malla_2d(info["expr"], rango=rango)
             self.ax.contour(X, Y, Z, levels=[0], colors=["#1f77b4"], linewidths=2.2)
 
+            # Dibujar puntos notables si existen en el diccionario
             puntos = info["puntos"]
             if "centro" in puntos:
                 cx, cy = puntos["centro"]
@@ -159,14 +187,22 @@ class Conicas(ctk.CTkFrame):
         except Exception as e:
             self.label_salida.configure(image="", text=f"Error al analizar cónica: {e}")
 
+    # Uso de IA
     def renderizar_latex(self, lineas_latex, tamano_fuente=14):
+        """
+        Función que convierte una lista de cadenas en formato LaTeX a una imagen
+         transparente compatible con CustomTkinter dibujando cada línea por separado
+        :param lineas_latex: lista de strings en sintaxis LaTeX
+        :param tamano_fuente: int con el tamaño de fuente para el renderizado
+        :return: ctk.CTkImage con las propiedades renderizadas
+        """
         fig, ax = plt.subplots(figsize=(5.5, 3), dpi=140)
         fig.patch.set_alpha(0.0)
         ax.axis("off")
 
         color_texto = "white" if ctk.get_appearance_mode() == "Dark" else "black"
 
-        # Dibujamos cada línea separada verticalmente para que mathtext no falle con \\[8pt]
+        # Dibujamos cada línea separada verticalmente para evitar errores de salto en mathtext
         n = len(lineas_latex)
         for i, linea in enumerate(lineas_latex):
             pos_y = 0.85 - i * (0.7 / max(n - 1, 1)) if n > 1 else 0.5

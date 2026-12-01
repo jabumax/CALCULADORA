@@ -1,10 +1,21 @@
+"""
+Este archivo se encarga de la parte gráfica de gráficas 2D y 3D, incluido:
+- Ingresar y guardar múltiples funciones matemáticas
+- Realizar operaciones rápidas entre funciones (suma, resta, multiplicación, división)
+- Calcular y marcar puntos de intersección en 2D
+- Renderizar gráficas interactivas en 2D y superficies en 3D con Matplotlib
+"""
 import customtkinter as ctk
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from modules.graficasmod import GraficasModule
 
-
 class Graficas(ctk.CTkFrame):
+    """
+    Clase Gráficas que hereda de ctk.CTkFrame (encargada de estructurar la vista en dos paneles)
+    Incluye la creación de controles de entrada, selector 2D/3D, rangos de ejes, operaciones rápidas,
+    lista de gráficas activas y el lienzo interactivo de Matplotlib
+    """
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
 
@@ -16,14 +27,37 @@ class Graficas(ctk.CTkFrame):
         self.grid_columnconfigure(0, weight=0)
         self.grid_columnconfigure(1, weight=1)
 
-        # ========================================================
+        self.frameIzq()
+
+        # PANEL DERECHO: LIENZO DE MATPLOTLIB INTERACTIVO
+        self.panel_der = ctk.CTkFrame(self, corner_radius=15)
+        self.panel_der.grid(row=0, column=1, padx=(5, 10), pady=10, sticky="nsew")
+        self.panel_der.grid_rowconfigure(0, weight=1)
+        self.panel_der.grid_rowconfigure(1, weight=0)
+        self.panel_der.grid_columnconfigure(0, weight=1)
+
+        self.figura = plt.Figure(figsize=(7, 5), dpi=100)
+        self.ax = self.figura.add_subplot(111)
+
+        self.canvas = FigureCanvasTkAgg(self.figura, master=self.panel_der)
+        self.canvas.get_tk_widget().grid(row=0, column=0, padx=10, pady=(10, 0), sticky="nsew")
+
+        # Barra de herramientas nativa (Zoom, Mover, Guardar imagen)
+        self.frame_toolbar = ctk.CTkFrame(self.panel_der, fg_color="transparent")
+        self.frame_toolbar.grid(row=1, column=0, padx=10, pady=5, sticky="ew")
+        self.toolbar = NavigationToolbar2Tk(self.canvas, self.frame_toolbar)
+        self.toolbar.update()
+
+        self.configurar_ejes_2d()
+        self.canvas.draw()
+
+    def frameIzq(self):
         # PANEL IZQUIERDO: ENTRADA DE FUNCIONES Y OPERACIONES
-        # ========================================================
         self.panel_izq = ctk.CTkFrame(self, corner_radius=15, width=340)
         self.panel_izq.grid(row=0, column=0, padx=(10, 5), pady=10, sticky="nsew")
         self.panel_izq.grid_rowconfigure(4, weight=1)
 
-        # --- 1. Selector de modo 2D / 3D ---
+        # Selector de modo 2D / 3D
         self.modo_grafico = ctk.CTkSegmentedButton(
             self.panel_izq,
             values=["2D", "3D"],
@@ -32,7 +66,7 @@ class Graficas(ctk.CTkFrame):
         self.modo_grafico.set("2D")
         self.modo_grafico.grid(row=0, column=0, padx=15, pady=(15, 10), sticky="ew")
 
-        # --- 2. Caja para agregar nuevas funciones ---
+        # Caja para agregar nuevas funciones
         self.frame_add = ctk.CTkFrame(self.panel_izq, fg_color="transparent")
         self.frame_add.grid(row=1, column=0, padx=15, pady=5, sticky="ew")
         self.frame_add.grid_columnconfigure(0, weight=1)
@@ -47,12 +81,12 @@ class Graficas(ctk.CTkFrame):
         self.entry_funcion.bind("<KP_Enter>", self.agregar_funcion_ui)
 
         self.btn_agregar = ctk.CTkButton(
-            self.frame_add, text="+ Graficar", width=85, height=36,
+            self.frame_add, text="Graficar", width=85, height=36,
             command=self.agregar_funcion_ui
         )
         self.btn_agregar.grid(row=0, column=1)
 
-        # --- 3. Rango de ejes ---
+        # Rango de ejes
         self.frame_rango = ctk.CTkFrame(self.panel_izq, fg_color="transparent")
         self.frame_rango.grid(row=2, column=0, padx=15, pady=5, sticky="ew")
 
@@ -71,7 +105,7 @@ class Graficas(ctk.CTkFrame):
             command=self.redibujar_todo
         ).pack(side="right")
 
-        # --- 4. Operaciones rápidas entre funciones (f y g) ---
+        # Operaciones rápidas entre funciones (f y g)
         self.frame_ops = ctk.CTkFrame(self.panel_izq, corner_radius=10)
         self.frame_ops.grid(row=3, column=0, padx=15, pady=8, sticky="ew")
 
@@ -99,13 +133,13 @@ class Graficas(ctk.CTkFrame):
         )
         self.btn_interseccion.grid(row=2, column=0, columnspan=4, padx=6, pady=(0, 8), sticky="ew")
 
-        # --- 5. Lista de funciones activas ---
+        # Lista de funciones activas
         self.scroll_funciones = ctk.CTkScrollableFrame(
             self.panel_izq, label_text="Gráficas activas"
         )
         self.scroll_funciones.grid(row=4, column=0, padx=15, pady=(5, 5), sticky="nsew")
 
-        # --- 6. Etiqueta de estado / intersecciones y botón Limpiar ---
+        # Etiqueta de estado / intersecciones y botón Limpiar
         self.label_info = ctk.CTkLabel(
             self.panel_izq, text="Listo para graficar.", wraplength=300,
             font=ctk.CTkFont(size=12)
@@ -118,34 +152,13 @@ class Graficas(ctk.CTkFrame):
         )
         self.btn_limpiar.grid(row=6, column=0, padx=15, pady=(4, 15), sticky="ew")
 
-        # ========================================================
-        # PANEL DERECHO: LIENZO DE MATPLOTLIB INTERACTIVO
-        # ========================================================
-        self.panel_der = ctk.CTkFrame(self, corner_radius=15)
-        self.panel_der.grid(row=0, column=1, padx=(5, 10), pady=10, sticky="nsew")
-        self.panel_der.grid_rowconfigure(0, weight=1)
-        self.panel_der.grid_rowconfigure(1, weight=0)
-        self.panel_der.grid_columnconfigure(0, weight=1)
-
-        self.figura = plt.Figure(figsize=(7, 5), dpi=100)
-        self.ax = self.figura.add_subplot(111)
-
-        self.canvas = FigureCanvasTkAgg(self.figura, master=self.panel_der)
-        self.canvas.get_tk_widget().grid(row=0, column=0, padx=10, pady=(10, 0), sticky="nsew")
-
-        # Barra de herramientas nativa (Zoom, Mover, Guardar imagen)
-        self.frame_toolbar = ctk.CTkFrame(self.panel_der, fg_color="transparent")
-        self.frame_toolbar.grid(row=1, column=0, padx=10, pady=5, sticky="ew")
-        self.toolbar = NavigationToolbar2Tk(self.canvas, self.frame_toolbar)
-        self.toolbar.update()
-
-        self.configurar_ejes_2d()
-        self.canvas.draw()
-
-    # ========================================================
-    # LÓGICA DE INTERFAZ Y DIBUJO
-    # ========================================================
     def cambiar_dimension(self, modo):
+        """
+        Función que cambia el texto de ayuda del Entry según el modo seleccionado (2D o 3D)
+        y actualiza el lienzo gráfico
+        :param modo: string con la dimensión elegida ("2D" o "3D")
+        :return: None
+        """
         if modo == "3D":
             self.entry_funcion.configure(placeholder_text="Ej: sin(sqrt(x^2 + y^2))  |  x^2 - y^2")
         else:
@@ -153,6 +166,11 @@ class Graficas(ctk.CTkFrame):
         self.redibujar_todo()
 
     def agregar_funcion_ui(self, event=None):
+        """
+        Función que manda al backEnd la función ingresada en el Entry, la guarda
+        y actualiza la lista y la gráfica
+        :return: None
+        """
         texto = self.entry_funcion.get()
         if not texto.strip():
             return
@@ -167,6 +185,12 @@ class Graficas(ctk.CTkFrame):
             self.label_info.configure(text=f"Error en función: {e}")
 
     def operacion_rapida(self, expresion_op):
+        """
+        Función que ejecuta una operación rápida entre las funciones f y g
+         y la agrega como una nueva gráfica
+        :param expresion_op: string con la operación a realizar (ej. "f + g")
+        :return: None
+        """
         if "f" not in self.graf_mod.funciones or "g" not in self.graf_mod.funciones:
             self.label_info.configure(text="Primero grafica al menos dos funciones (f y g).")
             return
@@ -179,6 +203,11 @@ class Graficas(ctk.CTkFrame):
             self.label_info.configure(text=f"Error al operar: {e}")
 
     def mostrar_intersecciones(self):
+        """
+        Función que solicita al backEnd los puntos de intersección entre f y g
+         dentro del rango actual y los dibuja en el plano 2D
+        :return: None
+        """
         if self.modo_grafico.get() == "3D":
             self.label_info.configure(text="Las intersecciones aplican en modo 2D.")
             return
@@ -196,6 +225,11 @@ class Graficas(ctk.CTkFrame):
             self.label_info.configure(text=f"Error en intersección: {e}")
 
     def actualizar_lista_ui(self):
+        """
+        Función que muestra todas las funciones guardadas en el backEnd
+         dentro del panel desplazable izquierdo
+        :return: None
+        """
         for widget in self.scroll_funciones.winfo_children():
             widget.destroy()
 
@@ -221,17 +255,30 @@ class Graficas(ctk.CTkFrame):
             btn_del.pack(side="right", padx=4)
 
     def eliminar_funcion_ui(self, nombre):
+        """
+        Función que elimina una función específica del backEnd y redibuja el lienzo
+        :param nombre: string con el nombre de la función a eliminar (ej. "f")
+        :return: None
+        """
         self.graf_mod.eliminar_funcion(nombre)
         self.actualizar_lista_ui()
         self.redibujar_todo()
 
     def limpiar_todo(self):
+        """
+        Función que borra todas las funciones guardadas en el backEnd y limpia la gráfica
+        :return: None
+        """
         self.graf_mod.limpiar_funciones()
         self.actualizar_lista_ui()
         self.label_info.configure(text="Lienzo limpio.")
         self.redibujar_todo()
 
     def configurar_ejes_2d(self):
+        """
+        Función que limpia la figura y dibuja los ejes cartesianos X/Y junto con la cuadrícula
+        :return: None
+        """
         self.figura.clear()
         self.ax = self.figura.add_subplot(111)
         self.ax.axhline(0, color="black", linewidth=1)
@@ -239,6 +286,12 @@ class Graficas(ctk.CTkFrame):
         self.ax.grid(True, linestyle="--", alpha=0.5)
 
     def redibujar_todo(self, puntos_extra=None):
+        """
+        Función que evalúa y traza todas las funciones activas en el lienzo
+         ya sea en modo 2D o 3D
+        :param puntos_extra: lista opcional de duples (x, y) para marcar intersecciones
+        :return: None
+        """
         modo = self.modo_grafico.get()
         try:
             xmin = float(self.entry_xmin.get())

@@ -1,5 +1,5 @@
 """
-Este archivo se encarga de la parte grafica de algebra, incluido:
+Este archivo se encarga de la parte gráfica de algebra, incluido:
 - Mostrar botones y tener su uso incluido
 - Mandar las ecuaciones a la parte logica, algebramod
 - Mostrar los resultados en formato Latex
@@ -14,8 +14,8 @@ from PIL import Image
 class Algebra(ctk.CTkFrame):
     """
     Clase Algebra que hereda de ctk.CTkFrame(La encargada de hacer los apartados para el grid)
-    Incluye la creacion de botones, el muestreo de los resultados, el ingreso de los resultados y
-    la inicializacion de la pagina Algebra
+    Incluye la creación de botones, el muestreo de los resultados, el ingreso de los resultados y
+    la inicialización de la página Algebra
     """
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
@@ -23,7 +23,7 @@ class Algebra(ctk.CTkFrame):
         self.al = AlgebraModule()
         self.salida = StringVar()
 
-        #Inicializa el frame que incluira todo algebra
+        #Inicializa el frame que incluirá todo algebra
         self.frame_algebra = ctk.CTkFrame(self, corner_radius=15)
         self.frame_algebra.pack(side="left", fill="both", expand=True, padx=10, pady=10)
         self.frame_algebra.grid_rowconfigure(0, weight=0)

@@ -145,7 +145,7 @@ class Matrices(ctk.CTkFrame):
         self.frameButtons = ctk.CTkFrame(self.panelDer, corner_radius=15)
         self.frameButtons.grid(row=2, column=0, padx=15, pady=(5, 15))
 
-        # Aquí es en el loop, (textoBtn, insertar)
+        # Aquí es en el ciclo, (textoBtn, insertar)
         botones = [
             ("det()", "det("),
             ("inv()", "inv("),
@@ -288,7 +288,7 @@ class Matrices(ctk.CTkFrame):
             ancho_fig = max(3.5, cols * 1.1 + (1.5 if prefijo else 0.5))
             alto_fig = max(1.6, filas * 0.65)
 
-            fig, ax = plt.subplots(figsize=(ancho_fig, alto_fig), dpi=150)
+            fig, ax  = plt.subplots(figsize=(ancho_fig, alto_fig), dpi=150)
             fig.patch.set_alpha(0.0)
             ax.axis("off")
 

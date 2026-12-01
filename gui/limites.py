@@ -1,3 +1,10 @@
+"""
+Este archivo se encarga de la parte gráfica para el cálculo de límites, incluido:
+- Ingresar la función f(x), la variable, el valor al que tiende y la dirección (+-, +, -)
+- Insertar símbolos y funciones matemáticas mediante una botonera rápida
+- Mostrar la ecuación del límite y su estado de existencia en formato LaTeX
+- Graficar el comportamiento de la función alrededor del punto de tendencia
+"""
 import io
 import numpy as np
 import sympy as sp
@@ -9,26 +16,30 @@ from modules.limitesmod import LimitesModule
 
 
 class Limites(ctk.CTkFrame):
+    """
+    Clase Limites que hereda de ctk.CTkFrame (encargada de estructurar la vista del módulo)
+    Incluye el panel superior dividido (resultado en LaTeX y gráfica de comportamiento),
+    la barra de entrada con selector de dirección y la botonera de símbolos rápidos
+    """
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
 
         self.lim_mod = LimitesModule()
 
+        # Configuración general de la rejilla: superior (resultados) | entrada | botones
         self.grid_rowconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=0)
         self.grid_rowconfigure(2, weight=0)
         self.grid_columnconfigure(0, weight=1)
 
-        # ========================================================
-        # 1. ÁREA DE RESULTADO LATEX + GRÁFICA DE COMPORTAMIENTO
-        # ========================================================
+        # Panel superior: resultado en LaTeX (izquierda) y gráfica (derecha)
         self.frame_superior = ctk.CTkFrame(self, fg_color="transparent")
         self.frame_superior.grid(row=0, column=0, padx=15, pady=(15, 5), sticky="nsew")
         self.frame_superior.grid_rowconfigure(0, weight=1)
         self.frame_superior.grid_columnconfigure(0, weight=1)
         self.frame_superior.grid_columnconfigure(1, weight=1)
 
-        # Panel izquierdo: Resultado LaTeX
+        # Izquierda: contenedor del resultado en LaTeX
         self.frame_salida = ctk.CTkFrame(self.frame_superior, corner_radius=15)
         self.frame_salida.grid(row=0, column=0, padx=(0, 5), sticky="nsew")
         self.frame_salida.grid_rowconfigure(0, weight=1)
@@ -41,7 +52,7 @@ class Limites(ctk.CTkFrame):
         )
         self.label_salida.grid(row=0, column=0, padx=15, pady=15, sticky="nsew")
 
-        # Panel derecho: Gráfica del límite
+        # Derecha: lienzo de Matplotlib para graficar el entorno del límite
         self.frame_grafica = ctk.CTkFrame(self.frame_superior, corner_radius=15)
         self.frame_grafica.grid(row=0, column=1, padx=(5, 0), sticky="nsew")
         self.frame_grafica.grid_rowconfigure(0, weight=1)
@@ -53,9 +64,7 @@ class Limites(ctk.CTkFrame):
         self.canvas.get_tk_widget().grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
         self._limpiar_ejes()
 
-        # ========================================================
-        # 2. BARRA DE ENTRADA (FUNCIÓN, VARIABLE, TIENDE A, LADO)
-        # ========================================================
+        # Barra central: entrada de función, variable, valor de tendencia y dirección
         self.frame_entrada = ctk.CTkFrame(self, corner_radius=15)
         self.frame_entrada.grid(row=1, column=0, padx=15, pady=5)
 
@@ -89,12 +98,11 @@ class Limites(ctk.CTkFrame):
         )
         self.btn_calcular.grid(row=0, column=7, padx=(4, 12), pady=10)
 
-        # ========================================================
-        # 3. BOTONERA RÁPIDA
-        # ========================================================
+        # Panel inferior: botonera rápida de funciones y constantes
         self.frame_buttons = ctk.CTkFrame(self, corner_radius=15)
         self.frame_buttons.grid(row=2, column=0, padx=15, pady=(5, 15))
 
+        # Loop de botones rápidos: (texto del botón, texto a insertar)
         botones = [
             ("x^2", "^2"), ("√( )", "sqrt("), ("sin( )", "sin("),
             ("cos( )", "cos("), ("tan( )", "tan("), ("ln( )", "log("),
@@ -107,6 +115,12 @@ class Limites(ctk.CTkFrame):
             ).grid(row=0, column=idx, padx=4, pady=8)
 
     def _insertar(self, simbolo):
+        """
+        Función interna que inserta el símbolo seleccionado en el Entry activo
+         (ya sea el campo de tendencia o el de la función)
+        :param simbolo: string con el texto matemático a insertar
+        :return: None
+        """
         widget = self.focus_get()
         if widget == self.entry_tiende:
             self.entry_tiende.insert("insert", simbolo)
@@ -115,6 +129,10 @@ class Limites(ctk.CTkFrame):
             self.entry_funcion.focus()
 
     def _limpiar_ejes(self):
+        """
+        Función interna que reinicia el lienzo de Matplotlib dibujando los ejes X/Y y cuadrícula
+        :return: None
+        """
         self.ax.clear()
         self.ax.axhline(0, color="black", linewidth=0.8)
         self.ax.axvline(0, color="black", linewidth=0.8)
@@ -122,6 +140,11 @@ class Limites(ctk.CTkFrame):
         self.canvas.draw()
 
     def calcular_ui(self, event=None):
+        """
+        Función que envía la función, variable, tendencia y dirección al backEnd,
+         renderiza el resultado en LaTeX y actualiza la gráfica
+        :return: None
+        """
         func_txt = self.entry_funcion.get()
         var_txt = self.entry_var.get()
         tiende_txt = self.entry_tiende.get()
@@ -131,6 +154,7 @@ class Limites(ctk.CTkFrame):
             return
 
         try:
+            # Regresa las líneas en LaTeX, la función simbólica, variable, punto y resultado
             lineas_latex, f, var, punto, res = self.lim_mod.calcular_limite(
                 func_txt, var_txt, tiende_txt, direccion
             )
@@ -143,17 +167,28 @@ class Limites(ctk.CTkFrame):
             self.label_salida.configure(image="", text=f"Error al calcular límite: {e}")
 
     def _graficar_limite(self, f, var, punto, res):
+        """
+        Función interna que evalúa numéricamente la función alrededor del punto de tendencia
+         y marca el punto límite en la gráfica si ambos son finitos
+        :param f: expresión simbólica de SymPy
+        :param var: símbolo de la variable independiente
+        :param punto: valor de SymPy al que tiende la variable
+        :param res: valor numérico o simbólico del límite calculado
+        :return: None
+        """
         self.ax.clear()
         self.ax.axhline(0, color="black", linewidth=0.8)
         self.ax.axvline(0, color="black", linewidth=0.8)
         self.ax.grid(True, linestyle="--", alpha=0.5)
 
+        # Si hay más de una variable simbólica no se grafica en 2D
         if len(f.free_symbols) > 1:
             self.canvas.draw()
             return
 
         f_num = sp.lambdify(var, f, modules=["numpy"])
 
+        # Define el intervalo de graficación centrado en el punto o amplio si tiende a infinito
         if punto.is_finite:
             c = float(punto.evalf())
             xs = np.linspace(c - 5, c + 5, 500)
@@ -165,10 +200,12 @@ class Limites(ctk.CTkFrame):
             ys = np.full_like(xs, float(ys))
         else:
             ys = np.array(ys, dtype=float)
+            # Evita saltos verticales infinitos en asíntotas
             ys[np.abs(ys) > 1e3] = np.nan
 
         self.ax.plot(xs, ys, color="#1f77b4", linewidth=2, label=f"f({var})")
 
+        # Marca el punto límite (x, L) en rojo si tanto el punto como el resultado son finitos
         if punto.is_finite and res.is_finite:
             cx, cy = float(punto.evalf()), float(res.evalf())
             self.ax.scatter([cx], [cy], color="#d62728", zorder=5, s=60, label=f"Límite ({cx:g}, {cy:g})")
@@ -176,7 +213,15 @@ class Limites(ctk.CTkFrame):
         self.ax.legend(loc="best")
         self.canvas.draw()
 
+    # Uso de IA
     def renderizar_latex(self, lineas_latex, tamano_fuente=17):
+        """
+        Función que convierte la ecuación del límite y su mensaje de estado en LaTeX
+         a una imagen transparente compatible con CustomTkinter
+        :param lineas_latex: lista de strings en formato LaTeX [ecuacion, estado]
+        :param tamano_fuente: int con el tamaño de fuente principal
+        :return: ctk.CTkImage con el resultado renderizado
+        """
         fig, ax = plt.subplots(figsize=(5.5, 2.4), dpi=140)
         fig.patch.set_alpha(0.0)
         ax.axis("off")

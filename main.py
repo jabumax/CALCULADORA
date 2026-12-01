@@ -20,7 +20,6 @@ class App(ctk.CTk):
     CLASE DE APP (PRINCIPAL)
 
     Hereda de ctk.CTK para crear un programa en formato de grid (cuadrilla)
-
     - Fila 1: Header
     - Fila 2: Botones para la navegación
     - Fila 3: Pagina principal (para cambiar entre modos)
@@ -93,7 +92,6 @@ class App(ctk.CTk):
 
         self.box_lightdark.set(bg_predetermined)
         self.box_lightdark.grid(column=2, row=0, padx=10, pady=10, sticky="nse")
-
 
     def change_module(self, values):
         """

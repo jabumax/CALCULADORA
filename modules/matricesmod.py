@@ -15,8 +15,7 @@ from sympy.parsing.sympy_parser import (
 class Matrix:
     """
     Clase Matrix
-    Incluye la creación de botones, el muestreo de los resultados, el ingreso de matrices, el ingreso de
-     operaciones y la inicialización de la página matrices
+    Incluye el guardado de matrices, el envío de matrices solicitados y el cálculo de matrices
     """
     def __init__(self):
         self.matrices = {}
@@ -34,6 +33,12 @@ class Matrix:
         )
 
     def guardarmatriz(self, nombre, lista_filas):
+        """
+        Función que guarda las matrices enviadas
+        :param nombre:
+        :param lista_filas:
+        :return:
+        """
         nombre = nombre.strip().upper()
         if not nombre.isalpha():
             raise ValueError("El nombre de la matriz debe ser una letra")
@@ -52,10 +57,20 @@ class Matrix:
         return (f"{nombre} =", matriz_sympy)
 
     def eliminarmatriz(self, nombre):
+        """
+        Elimina la matriz solicitada
+        :param nombre: El nombre de la matriz
+        :return: None
+        """
         if nombre in self.matrices:
             del self.matrices[nombre]
 
     def calcular(self, comando_str):
+        """
+        La función que calcula el resultado de las matrices
+        :param comando_str: string de la acción a realizar
+        :return: None
+        """
         expresion = comando_str.replace("=", "").strip()
         if not expresion:
             return ("", "")
